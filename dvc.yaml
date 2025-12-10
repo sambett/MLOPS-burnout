@@ -1,0 +1,43 @@
+stages:
+  data_validation:
+    cmd: python validation/data_validation.py --data-path data/raw/Healthcare\ Workforce\ Mental\ Health\ Dataset.csv --target-col "Turnover Intention"
+    deps:
+      - data/raw/Healthcare Workforce Mental Health Dataset.csv
+      - validation/data_validation.py
+      - config/data_schema.yaml
+    outs:
+      - reports/validation_reports/data_validation_deepchecks.html
+    metrics:
+      - reports/validation_reports/data_validation_metrics.json:
+          cache: false
+
+  preprocessing:
+    cmd: python src/preprocessing.py
+    deps:
+      - data/raw/Healthcare Workforce Mental Health Dataset.csv
+      - src/preprocessing.py
+      - config/config.yaml
+    params:
+      - preprocessing.test_size
+      - preprocessing.random_state
+      - preprocessing.stratify
+    outs:
+      - data/processed/X_train.csv
+      - data/processed/X_test.csv
+      - data/processed/y_train.csv
+      - data/processed/y_test.csv
+      - models/preprocessing_pipeline.pkl
+
+  model_validation:
+    cmd: python validation/model_validation.py
+    deps:
+      - models/best_model_final.pkl
+      - data/processed/X_test.csv
+      - data/processed/y_test.csv
+      - validation/model_validation.py
+      - config/model_thresholds.yaml
+    outs:
+      - reports/validation_reports/model_validation_deepchecks.html
+    metrics:
+      - reports/validation_reports/model_validation_metrics.json:
+          cache: false

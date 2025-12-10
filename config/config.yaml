@@ -1,0 +1,103 @@
+project:
+  name: "mental_health_turnover_prediction"
+  version: "1.0.0"
+  description: "Employee turnover intention prediction based on mental health factors"
+
+data:
+  raw_data_path: "data/raw/Healthcare Workforce Mental Health Dataset.csv"
+  processed_data:
+    X_train: "data/processed/X_train.csv"
+    X_test: "data/processed/X_test.csv"
+    y_train: "data/processed/y_train.csv"
+    y_test: "data/processed/y_test.csv"
+  reference_data: "data/reference/baseline_stats.pkl"
+
+preprocessing:
+  pipeline_path: "models/preprocessing_pipeline.pkl"
+  test_size: 0.2
+  random_state: 42
+  stratify: true
+
+  # Feature groups
+  numeric_features:
+    - "Stress Level"
+    - "Job Satisfaction"
+    - "Mental Health Absences"
+
+  ordinal_features:
+    - "Burnout Frequency"
+
+  nominal_features:
+    - "Employee Type"
+    - "Department"
+    - "Workplace Factor"
+
+  binary_features:
+    - "Access to EAPs"
+
+model:
+  type: "lightgbm"
+  artifact_path: "models/best_model_final.pkl"
+  metadata_path: "models/metadata.json"
+
+  # LightGBM hyperparameters (best from tuning)
+  hyperparameters:
+    n_estimators: 200
+    max_depth: 9
+    learning_rate: 0.01
+    num_leaves: 63
+    min_child_samples: 30
+    subsample: 1.0
+    colsample_bytree: 1.0
+    class_weight: "balanced"
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+
+training:
+  target_variable: "Turnover Intention"
+
+  cross_validation:
+    n_folds: 5
+    scoring: "roc_auc"
+    stratified: true
+
+  hyperparameter_tuning:
+    method: "randomized_search"
+    n_iter: 50
+    cv_folds: 5
+    scoring: "roc_auc"
+    n_jobs: -1
+
+validation:
+  data_schema_path: "config/data_schema.yaml"
+  thresholds_path: "config/model_thresholds.yaml"
+  generate_reports: true
+  report_output_dir: "reports/validation_reports"
+
+  # Deepchecks configuration
+  deepchecks:
+    enable_data_integrity: true
+    enable_train_test_validation: true
+    enable_model_evaluation: true
+    max_samples: 10000  # Limit samples for performance
+
+mlflow:
+  tracking_uri: "http://localhost:5000"  # Local MLflow server
+  experiment_name: "mental_health_turnover"
+  artifact_location: "mlruns"
+  run_name_prefix: "lightgbm"
+
+  # DagsHub configuration (uncomment to use)
+  # tracking_uri: "https://dagshub.com/your-username/mlops2.mlflow"
+  # Set MLFLOW_TRACKING_USERNAME and MLFLOW_TRACKING_PASSWORD env vars
+
+dvc:
+  remote_storage: "local"  # Change to s3://bucket-name for S3
+  local_remote_path: "../dvc-storage"  # Path for local remote
+  cache_dir: ".dvc/cache"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "logs/ml_pipeline.log"

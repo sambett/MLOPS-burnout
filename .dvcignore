@@ -1,0 +1,44 @@
+# Add patterns of files DVC should ignore, which could improve
+# the performance. Learn more at
+# https://dvc.org/doc/user-guide/dvcignore
+
+# Jupyter notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Documentation
+docs/
+*.pdf
+*.html
+*.md
+
+# Reports
+reports/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Test files
+tests/
+.pytest_cache/
+
+# Configuration (already in git)
+config/
+
+# Source code (already in git)
+src/
+validation/
+scripts/

@@ -1,0 +1,124 @@
+# Data Schema for Validation
+schema_version: "1.0"
+
+raw_features:
+  expected_count: 8
+  required_columns:
+    - name: "Stress Level"
+      type: "numeric"
+      dtype: "int64"
+      range: [1, 10]
+      nullable: false
+      description: "Employee stress level on a scale of 1-10"
+
+    - name: "Job Satisfaction"
+      type: "numeric"
+      dtype: "int64"
+      range: [1, 5]
+      nullable: false
+      description: "Job satisfaction score on a scale of 1-5"
+
+    - name: "Mental Health Absences"
+      type: "numeric"
+      dtype: "int64"
+      range: [0, 20]
+      nullable: false
+      description: "Number of mental health related absence days"
+
+    - name: "Burnout Frequency"
+      type: "ordinal"
+      dtype: "object"
+      categories: ["Never", "Occasionally", "Often"]
+      nullable: false
+      description: "Frequency of experiencing burnout"
+
+    - name: "Employee Type"
+      type: "nominal"
+      dtype: "object"
+      categories:
+        - "Registered Nurse"
+        - "Physician (General)"
+        - "Physician (Specialist)"
+        - "Nursing Assistant"
+        - "Medical Assistant"
+        - "Laboratory Technician"
+        - "Radiology Technician"
+        - "Pediatric Nurse"
+        - "Physician Assistant"
+        - "Healthcare Administrator"
+      nullable: false
+      description: "Type of healthcare employee"
+
+    - name: "Department"
+      type: "nominal"
+      dtype: "object"
+      categories:
+        - "Emergency"
+        - "ICU"
+        - "General Medicine"
+        - "General Practice"
+        - "Pediatrics"
+        - "Specialty Care"
+        - "Outpatient Services"
+        - "Laboratory"
+        - "Radiology"
+        - "Assisted Living"
+      nullable: false
+      description: "Department where employee works"
+
+    - name: "Workplace Factor"
+      type: "nominal"
+      dtype: "object"
+      categories:
+        - "Lack of Support"
+        - "Heavy Workload"
+        - "Emotional Demands"
+        - "Work-Life Imbalance"
+        - "Poor Work Environment"
+        - "Unclear Job Expectations"
+        - "Job Insecurity"
+        - "Safety Concerns"
+      nullable: false
+      description: "Primary workplace challenge factor"
+
+    - name: "Access to EAPs"
+      type: "binary"
+      dtype: "object"
+      categories: ["No", "Yes"]
+      nullable: false
+      description: "Access to Employee Assistance Programs"
+
+target_variable:
+  name: "Turnover Intention"
+  type: "binary"
+  dtype: "object"
+  categories: ["No", "Yes"]
+  encoded_values: [0, 1]
+  description: "Employee intention to leave the organization"
+
+  class_distribution:
+    expected_imbalance_ratio: [1.0, 2.5]  # Max ratio between classes
+    min_samples_per_class: 100  # Minimum samples per class
+
+processed_features:
+  expected_count: 30
+  expected_dtypes: ["float64"]
+  no_missing_values: true
+  no_infinite_values: true
+
+  feature_ranges:
+    numeric_scaled:
+      min: -5.0
+      max: 5.0
+    one_hot_encoded:
+      min: 0.0
+      max: 1.0
+    ordinal_encoded:
+      min: 0.0
+      max: 3.0
+
+data_quality_checks:
+  max_missing_percentage: 0.0  # No missing values allowed
+  max_duplicate_percentage: 1.0  # Max 1% duplicates
+  min_unique_values_categorical: 2  # Categorical features must have at least 2 unique values
+  max_outlier_percentage: 5.0  # Max 5% outliers allowed

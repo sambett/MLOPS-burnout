@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(python3:*)",
+      "Bash(dir:*)",
+      "Bash(copy:*)",
+      "Bash(cat:*)",
+      "Bash(py modify_notebook.py:*)",
+      "Bash(findstr:*)",
+      "Bash(pwsh -Command \"\nimport json\n\n# Read the notebook\nwith open(''''mental_health_turnover_modeling_complete.ipynb'''') as f:\n    notebook = json.load(f)\n\n# Extract all code cells\nfor cell in notebook[''''cells'''']:\n    if cell[''''cell_type''''] == ''''code'''':\n        source = ''''''''.join(cell.get(''''source'''', []))\n        # Look for import statements\n        for line in source.split(''''\\n''''):\n            line = line.strip()\n            if (line.startswith(''''import '''') or line.startswith(''''from '''')) and not line.startswith(''''#''''):\n                print(line)\n\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
